@@ -178,7 +178,7 @@ HTML_TEMPLATE = """
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VIDEO DOWNLODER</title>
+    <title>VIDEO DOWNLOADER</title>
     <style>
         * {
             margin: 0;
@@ -356,7 +356,7 @@ HTML_TEMPLATE = """
     </header>
 
     <div class="container">
-        <h2>DOWNLOAD VIDEOS BY EASILY  </h2>
+        <h2>DOWNLOAD VIDEOS EASILY  </h2>
         <form id="download-form" method="POST" action="/download">
             <div class="input-group">
                 <input type="text" name="url" placeholder="Enter video URL (YouTube, Instagram, Facebook, Twitter)" required>
@@ -411,7 +411,7 @@ def download_video():
     if not url:
         return render_template_string(HTML_TEMPLATE, error="No URL provided")
 
-    unique_dir = None
+    cleanup_dir = None
     file_path = None
     try:
         if "youtube.com" in url or "youtu.be" in url:
@@ -425,13 +425,16 @@ def download_video():
         else:
             return render_template_string(HTML_TEMPLATE, error="Unsupported platform")
 
-        unique_dir = os.path.dirname(file_path)
+        candidate_dir = os.path.dirname(file_path)
+        platform_dirs = {YOUTUBE_DIR, INSTAGRAM_DIR, FACEBOOK_DIR, TWITTER_DIR}
+        if candidate_dir not in platform_dirs:
+            cleanup_dir = candidate_dir
         return send_file(file_path, as_attachment=True, download_name=secure_filename(os.path.basename(file_path)), mimetype='video/mp4')
     except Exception as e:
         return render_template_string(HTML_TEMPLATE, error=str(e))
     finally:
-        if unique_dir and os.path.exists(unique_dir):
-            shutil.rmtree(unique_dir, ignore_errors=True)
+        if cleanup_dir and os.path.exists(cleanup_dir):
+            shutil.rmtree(cleanup_dir, ignore_errors=True)
 
 if __name__ == "__main__":
     port = int(os.getenv("PORT", 5000))
