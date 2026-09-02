@@ -40,10 +40,10 @@ Cleanup
 The primary endpoint is:
 
 ```http
-GET /download?url=<media-url>
+POST /download with a form field named `url`
 ```
 
-The browser UI uses the same backend endpoint. The exact supported URL behavior depends on the installed `yt-dlp` extractor.
+The browser UI submits the same form endpoint. The exact supported URL behavior depends on the installed `yt-dlp` extractor. Downloads are streamed back as attachments and generated per-request directories are removed after the response is prepared.
 
 ## Tech stack
 
@@ -105,6 +105,7 @@ These are **resource-protection mechanisms, not a complete security boundary**. 
 - Downloads can fail because of authentication, geo-restrictions, rate limits, removed content or extractor changes.
 - A public deployment can become expensive or abusive if resource limits are too permissive.
 - In-memory rate-limit state is process-local and is not suitable for a multi-instance deployment without shared state.
+- The application should remain private or access-controlled unless host-level abuse controls and monitoring are configured.
 
 ## Deployment
 
